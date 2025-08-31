@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Ticket Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: { extend: {} }
+    }
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+</head>
+<body class="bg-base-200">
+  <div class="navbar bg-base-100 shadow">
+    <div class="container mx-auto">
+      <div class="flex-1">
+        <a href="/" class="btn btn-ghost normal-case text-xl">🎫 Ticket Dashboard</a>
+      </div>
+      <div class="flex-none">
+        <% if (auth) { %>
+          <span class="mr-3">Merhaba, <b><%= user.username %></b></span>
+          <a class="btn btn-error btn-sm" href="/logout">Çıkış</a>
+        <% } else { %>
+          <a class="btn btn-primary btn-sm" href="/login">Discord ile Giriş</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mx-auto p-6">
+    <% if (!auth) { %>
+      <div class="hero min-h-[50vh] bg-base-100 rounded shadow">
+        <div class="hero-content text-center">
+          <div class="max-w-xl">
+            <h1 class="text-4xl font-bold mb-4">Hoş geldin!</h1>
+            <p class="py-2 text-base-content/70">Sunucunu kolayca yönetmek, ticket paneli göndermek, kapanan ticketları yeniden açmak ve daha fazlası için Discord ile giriş yap.</p>
+            <a class="btn btn-primary mt-4" href="/login">Discord ile Giriş Yap</a>
+          </div>
+        </div>
+      </div>
+    <% } else { %>
+      <h2 class="text-2xl font-semibold mb-4">Yönetebildiğin Sunucular</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <% manageable.forEach(g => { %>
+          <div class="card bg-base-100 shadow">
+            <div class="card-body">
+              <div class="flex items-center gap-3">
+                <% if (g.icon) { %>
+                  <img src="https://cdn.discordapp.com/icons/<%= g.id %>/<%= g.icon %>.png?size=64" class="w-10 h-10 rounded" />
+                <% } else { %>
+                  <div class="w-10 h-10 rounded bg-base-200 flex items-center justify-center">⚙️</div>
+                <% } %>
+                <div class="font-semibold"><%= g.name %></div>
+              </div>
+              <div class="card-actions justify-end mt-2">
+                <% if (g.inBot) { %>
+                  <a href="/dashboard/<%= g.id %>" class="btn btn-success btn-sm">Yönet</a>
+                <% } else { %>
+                  <a href="<%= inviteBase %>&guild_id=<%= g.id %>" class="btn btn-primary btn-sm">Botu Davet Et</a>
+                <% } %>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+</body>
+</html>

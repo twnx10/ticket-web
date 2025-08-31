@@ -1,0 +1,313 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title><%= guildName %> • Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { theme: { extend: {} } }
+  </script>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css" />
+</head>
+<body class="bg-base-200">
+  <div class="navbar bg-base-100 shadow">
+    <div class="container mx-auto">
+      <div class="flex-1">
+        <a href="/" class="btn btn-ghost normal-case text-xl">🎫 Ticket Dashboard</a>
+      </div>
+      <div class="flex-none">
+        <a class="btn btn-ghost btn-sm" href="/">Ana Sayfa</a>
+        <a class="btn btn-error btn-sm" href="/logout">Çıkış</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mx-auto p-6">
+    <div class="flex items-center gap-3 mb-6">
+      <% if (guildIcon) { %>
+        <img src="<%= guildIcon %>" class="w-10 h-10 rounded" />
+      <% } else { %>
+        <div class="w-10 h-10 rounded bg-base-300 flex items-center justify-center">⚙️</div>
+      <% } %>
+      <h1 class="text-2xl font-semibold"><%= guildName %></h1>
+    </div>
+
+    <!-- Özet -->
+    <div class="stats shadow mb-6">
+      <div class="stat">
+        <div class="stat-title">Açık/Kilitli</div>
+        <div class="stat-value"><%= openCount %></div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Kapalı</div>
+        <div class="stat-value"><%= closedCount %></div>
+      </div>
+      <div class="stat">
+        <div class="stat-title">Departman</div>
+        <div class="stat-value"><%= deps.length %></div>
+      </div>
+    </div>
+
+    <!-- Ayarlar -->
+    <div class="card bg-base-100 shadow mb-6">
+      <div class="card-body">
+        <h2 class="card-title">Sunucu Ayarları</h2>
+        <form method="POST" action="/dashboard/<%= guildId %>/settings" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="label"><span class="label-text">Log Kanalı</span></label>
+            <select name="logChannelId" class="select select-bordered w-full">
+              <option value="">—</option>
+              <% textChannels.forEach(c => { %>
+                <option value="<%= c.id %>" <%= (cfg.logChannelId===c.id?'selected':'') %>>#<%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label class="label"><span class="label-text">Kapalı Ticket Kategorisi</span></label>
+            <select name="closedCategoryId" class="select select-bordered w-full">
+              <option value="">—</option>
+              <% cats.forEach(c => { %>
+                <option value="<%= c.id %>" <%= (cfg.closedCategoryId===c.id?'selected':'') %>><%= c.name %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div>
+            <label class="label"><span class="label-text">Cooldown (örn: 5m, 0)</span></label>
+            <input type="text" name="cooldown" value="<%= cfg.cooldownMs ? ms(cfg.cooldownMs) : '0' %>" class="input input-bordered w-full" />
+          </div>
+          <div>
+            <label class="label"><span class="label-text">Otomatik Kapanış (örn: 48h, 0)</span></label>
+            <input type="text" name="autoClose" value="<%= cfg.autoCloseAfterMs ? ms(cfg.autoCloseAfterMs) : '0' %>" class="input input-bordered w-full" />
+          </div>
+          <div class="form-control">
+            <label class="cursor-pointer label">
+              <span class="label-text">Birden fazla açık ticket</span>
+              <input type="checkbox" name="allowMultiple" class="toggle" <%= (cfg.allowMultipleOpenTickets ? 'checked':'') %> />
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="cursor-pointer label">
+              <span class="label-text">Kullanıcıya transcript DM gönder</span>
+              <input type="checkbox" name="dmTranscripts" class="toggle" <%= (cfg.dmTranscripts ? 'checked':'') %> />
+            </label>
+          </div>
+          <div class="form-control">
+            <label class="cursor-pointer label">
+              <span class="label-text">Kapatırken arşivle (silme)</span>
+              <input type="checkbox" name="archiveInsteadOfDelete" class="toggle" <%= (cfg.archiveInsteadOfDelete ? 'checked':'') %> />
+            </label>
+          </div>
+
+          <!-- Hızlı Yanıtlar -->
+          <div class="md:col-span-2">
+            <h3 class="text-lg font-semibold mt-2 mb-2">Hızlı Yanıtlar</h3>
+            <div class="overflow-x-auto">
+              <table class="table table-zebra">
+                <thead><tr><th>Key</th><th>Başlık</th><th>İçerik</th><th></th></tr></thead>
+                <tbody>
+                <% (cfg.quickReplies || []).forEach(q => { %>
+                  <tr>
+                    <td><code><%= q.key %></code></td>
+                    <td><%= q.title %></td>
+                    <td class="truncate max-w-lg"><%= q.content %></td>
+                    <td>
+                      <button type="submit" name="qrRemoveKey" value="<%= q.key %>" class="btn btn-error btn-xs">Sil</button>
+                    </td>
+                  </tr>
+                <% }) %>
+                </tbody>
+              </table>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mt-3">
+              <input name="qrKey" placeholder="key" class="input input-bordered" />
+              <input name="qrTitle" placeholder="başlık" class="input input-bordered" />
+              <input name="qrContent" placeholder="içerik" class="input input-bordered" />
+            </div>
+          </div>
+
+          <div class="md:col-span-2">
+            <button class="btn btn-success">Kaydet</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Departmanlar -->
+    <div class="card bg-base-100 shadow mb-6">
+      <div class="card-body">
+        <h2 class="card-title">Departmanlar</h2>
+        <div class="overflow-x-auto mb-4">
+          <table class="table">
+            <thead><tr><th>Emoji</th><th>Ad (key)</th><th>Rol</th><th>Kategori</th><th>Custom Fields</th><th></th></tr></thead>
+            <tbody>
+              <% deps.forEach(d => { %>
+                <tr>
+                  <td><%= d.emoji || '📝' %></td>
+                  <td><%= d.name %> (<code><%= d.key %></code>)</td>
+                  <td><code>@<%= (roles.find(r => r.id===d.supportRoleId)?.name || d.supportRoleId) %></code></td>
+                  <td><code><%= (cats.find(c => c.id===d.categoryId)?.name || d.categoryId) %></code></td>
+                  <td>
+                    <% if ((d.customFields||[]).length) { %>
+                      <ul class="list-disc ml-4">
+                        <% d.customFields.forEach(f => { %>
+                          <li><code><%= f.key %></code> — <%= f.label %> (<%= f.style %>) <%= f.required?'*':'' %></li>
+                        <% }) %>
+                      </ul>
+                    <% } else { %>
+                      Yok
+                    <% } %>
+                  </td>
+                  <td>
+                    <form method="POST" action="/dashboard/<%= guildId %>/department/delete" onsubmit="return confirm('Silinsin mi?')">
+                      <input type="hidden" name="key" value="<%= d.key %>" />
+                      <button class="btn btn-error btn-xs">Sil</button>
+                    </form>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="divider">Yeni Department</div>
+        <form method="POST" action="/dashboard/<%= guildId %>/department/add" class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+          <input name="key" required placeholder="key (destek, satis...)" class="input input-bordered" />
+          <input name="name" required placeholder="ad" class="input input-bordered" />
+          <select name="supportRoleId" required class="select select-bordered">
+            <% roles.forEach(r => { %>
+              <option value="<%= r.id %>"><%= r.name %></option>
+            <% }) %>
+          </select>
+          <select name="categoryId" required class="select select-bordered">
+            <% cats.forEach(c => { %>
+              <option value="<%= c.id %>"><%= c.name %></option>
+            <% }) %>
+          </select>
+          <input name="emoji" placeholder="emoji (🛠️)" class="input input-bordered" />
+          <input name="description" placeholder="açıklama" class="input input-bordered" />
+          <button class="btn btn-success">Ekle</button>
+        </form>
+
+        <div class="divider">Custom Fields Düzenle</div>
+        <form method="POST" action="/dashboard/<%= guildId %>/department/fields" class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          <select name="depKey" required class="select select-bordered">
+            <% deps.forEach(d => { %>
+              <option value="<%= d.key %>"><%= d.name %> (<%= d.key %>)</option>
+            <% }) %>
+          </select>
+          <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-4 gap-2">
+            <% for (let i=1;i<=4;i++){ %>
+              <div class="card bg-base-200">
+                <div class="card-body p-3">
+                  <h4 class="font-semibold mb-2">Field <%= i %></h4>
+                  <input class="input input-bordered mb-2" name="f<%= i %>_key" placeholder="key (or: siparis_id)" />
+                  <input class="input input-bordered mb-2" name="f<%= i %>_label" placeholder="label" />
+                  <select class="select select-bordered mb-2" name="f<%= i %>_style">
+                    <option value="short">short</option>
+                    <option value="paragraph">paragraph</option>
+                  </select>
+                  <input class="input input-bordered mb-2" name="f<%= i %>_max" type="number" value="100" />
+                  <label class="label cursor-pointer">
+                    <span class="label-text">Required</span>
+                    <input type="checkbox" class="toggle" name="f<%= i %>_required" />
+                  </label>
+                </div>
+              </div>
+            <% } %>
+          </div>
+          <button class="btn btn-primary md:col-span-2">Kaydet</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Panel gönder -->
+    <div class="card bg-base-100 shadow mb-6">
+      <div class="card-body">
+        <h2 class="card-title">Ticket Paneli Gönder</h2>
+        <form method="POST" action="/dashboard/<%= guildId %>/panel/send" class="flex flex-col md:flex-row gap-3 items-start">
+          <select name="channelId" required class="select select-bordered">
+            <% textChannels.forEach(c => { %>
+              <option value="<%= c.id %>">#<%= c.name %></option>
+            <% }) %>
+          </select>
+          <button class="btn btn-primary">Gönder</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Ticketlar -->
+    <div class="card bg-base-100 shadow">
+      <div class="card-body">
+        <h2 class="card-title">Ticketlar</h2>
+
+        <form method="GET" class="grid grid-cols-1 md:grid-cols-4 gap-2 mb-3">
+          <input type="hidden" name="limit" value="<%= q.limit %>"/>
+          <select name="status" class="select select-bordered">
+            <option value="all" <%= q.status==='all'?'selected':'' %>>all</option>
+            <option value="open" <%= q.status==='open'?'selected':'' %>>open</option>
+            <option value="locked" <%= q.status==='locked'?'selected':'' %>>locked</option>
+            <option value="closed" <%= q.status==='closed'?'selected':'' %>>closed</option>
+          </select>
+          <input name="tag" placeholder="tag filtre" class="input input-bordered" value="<%= q.tag %>"/>
+          <input name="owner" placeholder="ownerId" class="input input-bordered" value="<%= q.owner %>"/>
+          <button class="btn btn-outline">Filtrele</button>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="table table-zebra">
+            <thead><tr><th>#</th><th>Sahip</th><th>Durum</th><th>Öncelik</th><th>Tags</th><th>Kanal</th><th class="text-right">İşlemler</th></tr></thead>
+            <tbody>
+              <% recent.forEach(t => { %>
+                <tr>
+                  <td>#<%= t.number %></td>
+                  <td><a class="link" href="https://discord.com/users/<%= t.ownerId %>" target="_blank"><%= t.ownerId %></a></td>
+                  <td><%= t.status %></td>
+                  <td><%= t.priority %></td>
+                  <td><%= (t.tags||[]).join(', ') %></td>
+                  <td>
+                    <% if (t.channelId) { %>
+                      <a class="link" href="https://discord.com/channels/<%= guildId %>/<%= t.channelId %>" target="_blank">#kanal</a>
+                    <% } else { %>
+                      <span class="opacity-60">—</span>
+                    <% } %>
+                  </td>
+                  <td class="text-right">
+                    <div class="flex gap-2 justify-end">
+                      <% if (t.status !== 'closed') { %>
+                        <form method="POST" action="/dashboard/<%= guildId %>/ticket/<%= t._id %>/lock">
+                          <button class="btn btn-xs">Lock</button>
+                        </form>
+                        <form method="POST" action="/dashboard/<%= guildId %>/ticket/<%= t._id %>/unlock">
+                          <button class="btn btn-xs">Unlock</button>
+                        </form>
+                        <form method="POST" action="/dashboard/<%= guildId %>/ticket/<%= t._id %>/close" onsubmit="return confirm('Ticket kapatılsın mı?')">
+                          <button class="btn btn-error btn-xs">Close</button>
+                        </form>
+                      <% } else { %>
+                        <form method="POST" action="/dashboard/<%= guildId %>/ticket/<%= t._id %>/reopen">
+                          <button class="btn btn-success btn-xs">Reopen</button>
+                        </form>
+                      <% } %>
+                      <form method="POST" action="/dashboard/<%= guildId %>/ticket/<%= t._id %>/tag-add" class="flex gap-1">
+                        <input name="tag" class="input input-bordered input-xs" placeholder="tag"/>
+                        <button class="btn btn-outline btn-xs">Add</button>
+                      </form>
+                      <form method="POST" action="/dashboard/<%= guildId %>/ticket/<%= t._id %>/tag-remove" class="flex gap-1">
+                        <input name="tag" class="input input-bordered input-xs" placeholder="tag"/>
+                        <button class="btn btn-outline btn-xs">Remove</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
