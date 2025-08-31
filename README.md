@@ -210,3 +210,10 @@ pm2 save
 ├─ .env
 └─ README.md
 ```
+
+## 📷 Görsel
+
+![gorsel](https://media.discordapp.net/attachments/1406643541580714054/1411648662328574054/Screenshot_1.png?ex=68b56bc4&is=68b41a44&hm=67ecbd66b230633bb5748d1476794bf1aae2141036222c62ac802b39846c4933&=&format=webp&quality=lossless&width=1673&height=864)
+![gorsel](https://media.discordapp.net/attachments/1406643541580714054/1411648662714716220/Screenshot_2.png?ex=68b56bc4&is=68b41a44&hm=4bc99835eb2d6c330dee778985e434038fde4e75754060124676ed2da755ad54&=&format=webp&quality=lossless&width=1675&height=864)
+![gorsel](https://media.discordapp.net/attachments/1406643541580714054/1411648663112912996/Screenshot_3.png?ex=68b56bc4&is=68b41a44&hm=15af273bc21da863d83f20ca2d1e4dd979e3664f76114c14e645b36e61b6835f&=&format=webp&quality=lossless&width=1675&height=864)
+![gorsel](https://media.discordapp.net/attachments/1406643541580714054/1411648663477944420/Screenshot_4.png?ex=68b56bc4&is=68b41a44&hm=101f5e5c281b1ff98234aa56453ed8e36093a120060012ea1b769900cae47af7&=&format=webp&quality=lossless&width=1668&height=864)
